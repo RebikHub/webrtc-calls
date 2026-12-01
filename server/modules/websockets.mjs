@@ -17,6 +17,8 @@ export default class WebSocket {
   handleMessage(ws, message) {
     const data = JSON.parse(message);
 
+    console.log('type: ', data.type)
+
     if (data.type === "register" && data.name?.trim() !== "") {
       const dataDb = readDB();
 
@@ -27,6 +29,25 @@ export default class WebSocket {
             JSON.stringify({
               status: "user-exists",
               message: "Этот пользователь уже существует.",
+            })
+          );
+        } else {
+          const userId = crypto.randomUUID();
+          writeDB(userId, {
+            username: data.name,
+            id: userId,
+          });
+          this.clients.set(userId, ws);
+          ws.id = userId;
+
+          ws.send(
+            JSON.stringify({
+              status: "received",
+              message: "Пользователь успешно создан",
+              user: {
+                username: data.name,
+                id: userId,
+              },
             })
           );
         }
@@ -55,7 +76,15 @@ export default class WebSocket {
 
       if (dataDb.length > 0) {
         const user = dataDb.find((item) => item.username === data.name);
-        if (!user) return;
+        if (!user) {
+          ws.send(
+            JSON.stringify({
+              status: "not found user",
+              message: "Нет такого пользователя",
+            })
+          );
+          return;
+        }
 
         this.clients.set(user?.id, ws);
         ws.id = user.id;

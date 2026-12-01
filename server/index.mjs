@@ -24,6 +24,6 @@ const connectionManager = new ConnectionManager(
 );
 
 const PORT = process.env.PORT || 4000;
-server.listen(PORT, "192.168.0.164", () => {
+server.listen(PORT, "192.168.10.227", () => {
   console.log(`Server is running on port ${PORT}`);
 });
